@@ -11,6 +11,7 @@ Builds one training database for a fresh v11:
     to each month's candidates.
 
 Left out on purpose:
+  - any annotation whose provenance contains "do_not_train" (for example the September 2024 labels flagged for the failing hydrophone)
   - MARS_20180401_20180430 and MARS_20180501_20180531: the poster's validation and test months (frozen)
   - any database named "combined*": an older merged copy whose rows duplicate the monthly databases
   - label_type 2 (UNCERTAIN): not used for training
@@ -75,7 +76,7 @@ def positives_rows(con):
            JOIN recordings r ON r.id = a.recording_id
            JOIN windows w ON w.recording_id = a.recording_id AND w.offsets = a.offsets
            LEFT JOIN deployments d ON d.id = r.deployment_id
-           WHERE a.label_type = ?""", (POSITIVE,)).fetchall()
+           WHERE a.label_type = ? AND a.provenance NOT LIKE '%do_not_train%'""", (POSITIVE,)).fetchall()
 
 
 def v10_keys(db_dir, results_dir):
