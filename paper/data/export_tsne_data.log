@@ -1,0 +1,18 @@
+annotations in DB:            1076
+annotations joined to window: 1076
+missing embeddings:           0
+
+exported 1076 rows, embedding dim 1536
+counts by label / label_type:
+  dolphin_call    type 1: 206
+  humpback_song   type 1: 321
+  orca_call       type 1: 319
+  orca_call       type 2: 54
+  other           type 1: 124
+  ship_noise      type 1: 52
+counts by month:
+  2018-04: 685
+  2020-10: 317
+  2026-04: 74
+windows with more than one annotation (extra rows): 28
+wrote /mnt/PAM_Analysis/perch-hoplite/results/tsne_v10_training_labels.npz  (3.9 MB)
