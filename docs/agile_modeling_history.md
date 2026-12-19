@@ -109,8 +109,9 @@ to 25 clips per session**, with a stepping increment added so that when a batch 
 window).
 
 **Total estimated effort: ~4 hours** across this pre-v0 / early labeling phase. The initial
-100 grew, through the subsequent multi-class sessions, into v0's documented 584 labeled
-examples (July 9 baseline below).
+100 grew, through the subsequent multi-class sessions, into the 564 annotations v0 was
+trained on (July 9 baseline below; corrected Dec 18 2026 from 584, see the correction
+section near the end).
 
 ### v0 — Baseline (July 9 2026)
 
@@ -131,7 +132,7 @@ examples (July 9 baseline below).
 | ship_noise | 24 | Gradio review |
 | other | 51 | Gradio review |
 | negative (orca) | 54 | Gradio review — confirmed background |
-| **Total** | **584** | |
+| **Total** | **584** | April 2018 DB on July 9. **v0 itself was trained on 564** (corrected Dec 18 2026) |
 
 **Metrics:** ROC-AUC 0.9773 · top1_acc 0.9405 · cmap 0.8810
 **Training time:** 22 seconds on GB10
@@ -161,7 +162,8 @@ examples (July 9 baseline below).
 **Training DB:** April 2018 expanded (`MARS_20180401_20180430_32kHz_norm`)
 
 **Additional labels:** More dolphin and other examples added to April 2018 DB
-to improve multi-class balance.
+to improve multi-class balance. **Training set: 588 annotations** (`docs/PROGRESS_2026-07-09.md`;
+added Dec 18 2026).
 
 **Metrics:** ROC-AUC 0.9654 · top1_acc 0.9438 · cmap 0.8930
 **Best for:** April and May 2018 inference
@@ -200,7 +202,7 @@ Again all humpback false positives — 8 additional hard negatives.
 | Class | New in Apr 2026 | Notes |
 |---|---|---|
 | humpback_song | 25 total | All high-scoring orca false positives |
-| Combined DB | 803 | annotations |
+| Combined DB | 803 | annotations on **751 unique windows** (corrected Dec 18 2026) |
 
 **Metrics:** ROC-AUC 0.9590 · top1_acc 0.9650 · cmap 0.8297
 **Best cross-season classifier to date ✅**
@@ -296,9 +298,9 @@ Needs investigation before using v6 in production.
 
 | Version | Sessions | New labels | Key insight |
 |---|---|---|---|
-| v0 | 2–3 Gradio sessions | 584 | April 13 2018 event identified |
-| v1 | 1 session | +214 | October 2020 humpback added |
-| v2 | 1 session | +~50 | More dolphin/other balance |
+| v0 | 2–3 Gradio sessions | 564 | April 13 2018 event identified |
+| v1 | 1 session | +214 | October 2020 humpback added (778 total; April DB had grown to 584) |
+| v2 | 1 session | +4 (588 total, April only) | More dolphin/other balance |
 | v3 | 1 session | +17 | April 2026 FPs → hard negatives; 95% FP reduction |
 | v4 | 1 session | +8 | More hard negatives; best cross-season |
 | v5 | 0 (experiment) | 0 | Context embedding — negative result |
@@ -392,9 +394,10 @@ rows above it in this table.
 ### Final classifier strategy (updated Aug 21 2026)
 
 - **`orca_v10.pt`** — current best model, trained on the fully updated Aug 21 label set
-  (1,076 annotations). Not yet a formal "production" designation — see the August 20-22 2026
+  (1,076 annotations on 1,048 unique windows). Not yet a formal "production" designation — see the August 20-22 2026
   section below before treating it as v4's replacement everywhere.
-- **v4** — prior production classifier (April 2018 + Oct 2020 + April 2026, 803 labels);
+- **v4** — prior production classifier (April 2018 + Oct 2020 + April 2026, 803 annotations
+  on 751 unique windows);
   numbers still cited on the OCEANS poster for panels 1-9, kept internally consistent there.
 - **v2** — best for April 2018 specifically (superseded in practice by v4/`orca_v10` for
   general use).
@@ -408,7 +411,7 @@ rows above it in this table.
 
 - ~~Review April 2018 ship_noise labels (24 clips) in Gradio — confirm no errors~~ **DONE /
   SUPERSEDED Aug 21 2026:** absorbed into the ship_noise campaign (Aug 20-22 section below) —
-  April 2018 ship_noise went 24→45, not just re-confirmed.
+  April 2018 ship_noise went 24→45 annotations (8→31 unique windows), not just re-confirmed.
 - Long-term fix: separate per-season classifiers, or larger/more balanced training set
 - Gray whale annotation review (some humpback labels may be gray whale)
 
@@ -501,14 +504,14 @@ evidence — see below).
 Panel-10-style review of the poster's own admitted weak point: ship_noise had only n=3 held-out
 support in every prior model, its reported F1 an acknowledged artifact. Top-25-by-score,
 no threshold gate, reviewed per month:
-- **April 2018:** 24→45 confirmed (+21; one clip was distinctly different — "lots of bands,"
+- **April 2018:** 24→45 annotations, **8→31 unique windows** (corrected Dec 18 2026; one clip was distinctly different — "lots of bands,"
   possibly a different vessel/motor type — labeled `other` instead).
 - **May 2018:** 4→29 confirmed (+25, **100% clean**).
 - **October 2020:** 2→2 (**0 new** — all 25 candidates showed audible contamination,
   correctly left unlabeled rather than forced into a category; leading hypothesis is real ship
   noise co-occurring with October's peak humpback activity in the same window).
-- Project-wide ship_noise: 35→81. Within the 3-season "Option A" recipe specifically (below):
-  52.
+- Project-wide ship_noise: 35→81 annotations. Within the 3-season "Option A" recipe specifically
+  (below): 52 annotations on **38 unique windows**.
 
 ### May 2018 becomes a permanent held-out test month (Aug 21, policy decision)
 
@@ -523,7 +526,7 @@ confirmations (181 + 8 more) remain valid science — just never training input 
 ### "Option A" retrain — first classifier trained since v4 (Aug 21)
 
 3-season recipe matching v4 exactly (April 2018 + Oct 2020 + April 2026), retrained on the
-fully updated Aug 21 labels (1,076 annotations vs. v4's 803). Two runs, 256 vs. 512 steps
+fully updated Aug 21 labels (1,076 annotations on 1,048 unique windows, vs. v4's 803 on 751). Two runs, 256 vs. 512 steps
 (`orca_v5b.pt`, `orca_v10.pt` — v5-v9 all considered taken/retired after the naming
 collision below, next model is v10+). Aggregate ROC-AUC/cmap came in lower than v4's
 (0.937/0.678 vs. 0.959/0.830) — **but this reflects a larger, harder eval set (459 examples,
@@ -549,6 +552,46 @@ to 873. Direct SQL count across all four current DBs: **1,336** exact — not ~1
 that figure unknown, likely a stale approximation). 873 (built v4) and 1,336 (everything
 confirmed to date) are both correct; they answer different questions and should be stated as
 such, not reconciled by rounding.
+
+### Repeated annotations and corrected label counts (Dec 18 2026)
+
+**Rule going forward: where an annotation count and the files disagree, the lower number that
+is consistent with the files is the correct one.** Report labeled windows as unique windows;
+quote annotation counts only when identifying a database or a training run.
+
+**Repeated annotations.** Exporting both training databases with
+`tools/export_tsne_data.py` (outputs in `paper/data/`) showed windows saved three times with
+the same label. No window carries conflicting labels. All repeats are from 30 April 2018.
+
+| Training DB | Model | Annotations | Unique windows | Repeated windows |
+|---|---|---|---|---|
+| `MARS_combined_3month_32kHz_norm_v2` | v4 | 803 | **751** | 26 (8 ship, 11 humpback, 6 dolphin, 1 other) |
+| `MARS_combined_3month_32kHz_norm_v3_apr2026` | v10 | 1,076 | **1,048** | 14 (7 ship, 6 dolphin, 1 other) |
+
+Unique windows by class:
+
+| Class | v4 | v10 |
+|---|---|---|
+| orca_call (positive) | 214 | 319 |
+| orca_call (negative, background) | 54 | 54 |
+| humpback_song | 253 (275 annotations) | 321 |
+| dolphin_call | 179 (191) | 194 (206) |
+| ship_noise | **8** (24) | 38 (52) |
+| other | 43 (45) | 122 (124) |
+
+Consequences:
+- v4's 24 ship-noise annotations were only 8 windows, each saved three times. The April 2018
+  ship-noise campaign took April from 8 to 31 unique windows.
+- From v4 to v10, the training set grew by 297 unique windows (751 → 1,048, +40%).
+- Repeated windows were counted three times during training.
+- Counts for v0–v3 are annotation counts. Their training DBs were not exported, so their
+  unique-window counts are unknown and may include the same repeats.
+
+**v0 and v2 counts.** `docs/PROGRESS_2026-07-09.md`, written when v0–v2 were trained, records
+v0 = **564** and v2 = **588** annotations. The 584 previously given for v0 is the April 2018 DB
+on July 9 (the class table in the v0 section), after v0 was trained; it is the April component
+of v1's 778 (584 April + 214 October). The earlier "+~50" for v2 was wrong: v2 added 4
+annotations to that April DB.
 
 ### Tooling fixes accompanying the poster push (Aug 22)
 
